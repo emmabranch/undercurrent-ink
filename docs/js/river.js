@@ -86,13 +86,14 @@
   });
 
   // ---------- camera: screen = z * base(u, v) + (tx, ty) ----------
-  let W, H, portrait, ax, ay, z = 1, tx = 0, ty = 0, dpr = 1;
-  const base = (u, v) => portrait ? [(v - V0) * ax, u * ay] : [u * ax, (v - 0) * ay];
+  let W, H, portrait, ax, ay, z = 1, tx = 0, ty = 0, dpr = 1, TOP = 0;     // TOP: paper band above the river on phones, for the title
+  const base = (u, v) => portrait ? [(v - V0) * ax, u * ay + TOP] : [u * ax, (v - 0) * ay];
   const toScreen = (u, v) => { const [x, y] = base(u, v); return [x * z + tx, y * z + ty]; };
-  const toWorld = (x, y) => { const bx = (x - tx) / z, by = (y - ty) / z; return portrait ? [by / ay, bx / ax + V0] : [bx / ax, by / ay]; };
+  const toWorld = (x, y) => { const bx = (x - tx) / z, by = (y - ty) / z; return portrait ? [(by - TOP) / ay, bx / ax + V0] : [bx / ax, by / ay]; };
   function resize() {
     W = stage.clientWidth; H = stage.clientHeight; portrait = H > W * 1.1;
-    ax = portrait ? W / (V1 - V0) : W / U; ay = portrait ? H / U : H / V;
+    TOP = portrait ? Math.round(H * 0.15) : 0;
+    ax = portrait ? W / (V1 - V0) : W / U; ay = portrait ? (H - TOP) / U : H / V;
     dpr = Math.min(devicePixelRatio || 1, 2);
     canvas.width = W * dpr; canvas.height = H * dpr; canvas.style.width = W + 'px'; canvas.style.height = H + 'px';
     clamp(); placeMasthead(); redraw();
@@ -101,7 +102,7 @@
   const mast = document.querySelector('.masthead'); let mastAt = null;
   function placeMasthead() {
     if (!mast) return;
-    const halfH = portrait ? 0.075 * H : 0.09 * H;                         // rough half-height the title needs
+    const halfH = portrait ? 0.13 * H : 0.09 * H;                         // rough half-height the title needs
     let best = null;
     for (let u = 0.05 * U; u <= 0.92 * U; u += 8) {
       const edge = (uu, side) => {                                          // outer edge of the real strands in screen px
@@ -117,8 +118,12 @@
         const g = g1 - g0; if (!best || g > best.g) best = { g, mid: (g0 + g1) / 2, u };
       }
     }
+    if (portrait) {                                                       // phones: centred in the paper band above the river, big enough to read
+      mast.style.setProperty('--mw', Math.min(W * 0.8, 440) + 'px');
+      mastAt = [-(TOP * 0.44) / ay + 40, (W / 2) / ax + V0]; mast.classList.add('narrow'); return;
+    }
     // remember where the title sits in the river's own coordinates, so it zooms and pans with the strands
-    const w = portrait ? Math.min(best.g * 0.8, W * 0.66) : Math.min(W * 0.3, 420);
+    const w = portrait ? Math.min(best.g * 0.95, W * 0.66) : Math.min(W * 0.3, 420);
     mast.style.setProperty('--mw', w + 'px');
     mastAt = portrait ? [best.u, best.mid / ax + V0] : [best.u, best.mid / ay];
     mast.classList.toggle('narrow', portrait);
@@ -142,7 +147,7 @@
     if (lite) { clearTimeout(settle); settle = setTimeout(() => { full = true; draw(); full = false; }, 180); }
     ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, canvas.width, canvas.height);
     const a = portrait ? 0 : ax * z, b = portrait ? ay * z : 0, c = portrait ? ax * z : 0, d = portrait ? 0 : ay * z;
-    const e = portrait ? tx - V0 * ax * z : tx, f = ty;
+    const e = portrait ? tx - V0 * ax * z : tx, f = ty + TOP * z;
     ctx.setTransform(a * dpr, b * dpr, c * dpr, d * dpr, e * dpr, f * dpr);
     ctx.globalCompositeOperation = 'source-over'; ctx.lineCap = 'round';   // plain blending: much lighter work for phones
     const lw = 1 / (Math.min(ax, ay) * z) * Math.max(0.8, Math.min(1.6, Math.min(W, H) / 700)) * (1 + Math.log2(z) * 0.28);
@@ -163,11 +168,17 @@
         for (const g of P.segs) if (g.u1 >= cu0 && g.u0 <= cu1 && g.v1 >= cv0 && g.v0 <= cv1) { ctx.lineWidth = s.w * wm * lw * g.pw; ctx.stroke(g.path); }
       }
     }
+    if (portrait) {                                                       // the strands rise softly out of the paper below the title
+      ctx.globalCompositeOperation = 'destination-out'; ctx.globalAlpha = 1;
+      const g = ctx.createLinearGradient(15, 0, 470, 0);                // a long, eased fade so there is no visible edge
+      [[0, 1], [0.12, 0.85], [0.3, 0.55], [0.5, 0.28], [0.7, 0.1], [0.85, 0.03], [1, 0]].forEach(([o, a]) => g.addColorStop(o, `rgba(0,0,0,${a})`));
+      ctx.fillStyle = g; ctx.fillRect(-2000, V0 - 2000, 2470, V1 - V0 + 4000);
+    }
     ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     drawKnots();
     if (mast && mastAt) {                                                 // the title rides along with the river and fades as you zoom in
-      const [mx, my] = toScreen(...mastAt), o = Math.max(0, 1 - (z - 1) / 0.6);
+      const [mx, my] = toScreen(...mastAt), o = Math.max(0, 1 - (z - 1) / (portrait ? 0.3 : 0.6));
       mast.style.transform = `translate(${mx}px, ${my}px) scale(${z}) translate(-50%, -50%)`;
       mast.style.opacity = o; mast.style.visibility = o > 0 ? 'visible' : 'hidden';
     }
