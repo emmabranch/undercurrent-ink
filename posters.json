@@ -13,18 +13,18 @@
      "topics": [{"id": "roads", "name": "roads"}, {"id": "forests", "name": "forests"}]}
   ],
   "posters": [
-    {"slug": "salmon-tree", "number": 52, "number_note": "52 is the number of Conservation Units on the tree.", "status": "live", "theme": "water", "topic": "salmon", "title": "The salmon tree",
+    {"slug": "salmon-tree", "number": 52, "number_note": "52 is the number of Conservation Units in the pools.", "status": "live", "theme": "water", "topic": "salmon", "title": "The salmon river",
      "keywords": ["salmon", "Fraser River", "spawners", "conservation units", "sockeye", "Chinook", "coho", "chum", "British Columbia"],
-     "subtitle": "Fraser River salmon Conservation Units, spawner counts 1995 to 2024",
+     "subtitle": "Spawner trends in 52 Fraser River Conservation Units, 1995 to 2024",
      "image": "posters/01-salmon-tree/out/01_salmon-tree_master.png", "date": "2026-12-14",
-     "page": {"bg": "#F3EEE3", "ink": "#111111", "accent": "#C1002D",
-              "fonts": "family=Cinzel:wght@700&family=Cormorant+Garamond:ital,wght@0,400;1,400", "display": "Cinzel", "body": "Cormorant Garamond"},
+     "page": {"bg": "#F3EEE3", "ink": "#1F4E66", "accent": "#C1002D",
+              "fonts": "family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,900;1,9..144,400", "display": "Fraunces", "body": "Fraunces"},
      "how_to_read": [
-       "Each fish is one Conservation Unit (CU) of Fraser River salmon: a group of populations distinct enough that it would not recolonize naturally if lost.",
-       "Fish shape shows the species (sockeye, Chinook, coho, or chum). Fish length shows the median number of spawners counted each year from 1995 to 2024, on a log scale.",
-       "Fish colour shows the 1995 to 2024 trend: red for a statistically significant decline, grey for no clear trend, and blue for a statistically significant increase.",
-       "The roots show how many Fraser streams had a spawner estimate each year. Survey effort changes over time, so counts are not a full census.",
-       "Branches are schematic, not to scale."
+       "The Fraser River is drawn as a schematic river, not a map. Each pool at the end of a tributary is one Conservation Unit (CU): a group of salmon that spawns in its own place and time, and would be unlikely to recolonize naturally if lost.",
+       "The fish in each pool shows the species in its spawning colours (sockeye, Chinook, coho, or chum). Pool size shows the median number of spawners counted a year from 1995 to 2024, on a log scale.",
+       "Pool colour shows the 1995 to 2024 trend from mixed-effects log-linear models, with p-values adjusted for multiple comparisons: maroon for a statistically significant decline, sand for no clear trend, and mustard for a statistically significant increase. 28 of the 52 CUs show a decline, 6 an increase, and 18 no clear trend.",
+       "The delta at the mouth has one channel per year, longer when more Fraser streams had a spawner count: 288 in 1995, a peak of 488 in 2010, and 311 in 2024. Counts cover surveyed streams only and survey effort changed over time, so these are trends in counted spawners, not total abundance.",
+       "Not shown: 5 Fraser CUs with too few counts for a trend, including pink salmon. The small dead-end creeks are decoration."
      ],
      "credit": "Data: Pacific Salmon Foundation, cleaned spawner survey data v4 (Carturan and Peacock 2026), CC BY 4.0, derived from Fisheries and Oceans Canada NuSEDS. Trends: mixed-effects log-linear models by Conservation Unit.",
      "data_as_of": "20 February 2026"},
