@@ -98,7 +98,7 @@
     clamp(); placeMasthead(); redraw();
   }
   // put the title in the widest stretch of bare paper beside the river (never on the strands)
-  const mast = document.querySelector('.masthead');
+  const mast = document.querySelector('.masthead'); let mastAt = null;
   function placeMasthead() {
     if (!mast) return;
     const halfH = portrait ? 0.075 * H : 0.09 * H;                         // rough half-height the title needs
@@ -117,12 +117,10 @@
         const g = g1 - g0; if (!best || g > best.g) best = { g, mid: (g0 + g1) / 2, u };
       }
     }
-    if (portrait) {
-      const w = Math.min(best.g * 0.8, W * 0.66);
-      mast.style.cssText = `left:${best.mid}px;top:${best.u * ay}px;transform:translate(-50%,-50%);--mw:${w}px`;
-    } else {
-      mast.style.cssText = `left:${best.u * ax}px;top:${best.mid}px;transform:translate(-50%,-50%);--mw:${Math.min(W * 0.3, 420)}px`;
-    }
+    // remember where the title sits in the river's own coordinates, so it zooms and pans with the strands
+    const w = portrait ? Math.min(best.g * 0.8, W * 0.66) : Math.min(W * 0.3, 420);
+    mast.style.setProperty('--mw', w + 'px');
+    mastAt = portrait ? [best.u, best.mid / ax + V0] : [best.u, best.mid / ay];
     mast.classList.toggle('narrow', portrait);
   }
   function clamp() {
@@ -168,6 +166,11 @@
     ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     drawKnots();
+    if (mast && mastAt) {                                                 // the title rides along with the river and fades as you zoom in
+      const [mx, my] = toScreen(...mastAt), o = Math.max(0, 1 - (z - 1) / 0.6);
+      mast.style.transform = `translate(${mx}px, ${my}px) scale(${z}) translate(-50%, -50%)`;
+      mast.style.opacity = o; mast.style.visibility = o > 0 ? 'visible' : 'hidden';
+    }
     document.body.classList.toggle('zoomed', z > 1.25);
     crumbs.innerHTML = crumbHTML();
   }

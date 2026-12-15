@@ -19,10 +19,9 @@ a { color: inherit; }
 #portal.open img { left: 50%; top: 50%; transform: translate(-50%, -50%) scale(2.6); opacity: 1; }
 
 /* the big title sits in the open water at the overview and fades once you dive in */
-.masthead { position: absolute; left: 45%; top: 17%; z-index: 3; text-align: center; pointer-events: none; transition: opacity .5s; }
+.masthead { position: absolute; left: 0; top: 0; z-index: 3; text-align: center; pointer-events: none; transform-origin: 0 0; will-change: transform, opacity; }
 .masthead h1 { margin: 0; } .masthead img { width: var(--mw, clamp(220px, 26vw, 420px)); display: block; margin: 0 auto; }
 .masthead p { margin: .4rem 0 0 .5rem; font-size: 12px; letter-spacing: .25em; text-transform: uppercase; }
-body.zoomed .masthead { opacity: 0; }
 
 .ui { position: absolute; z-index: 6; font-size: 12px; letter-spacing: .06em; }
 .top { left: 0; right: 0; top: 0; display: flex; justify-content: space-between; align-items: flex-start; padding: 14px 18px; pointer-events: none; }
