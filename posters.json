@@ -1,0 +1,58 @@
+{
+  "site": {"url": "https://undercurrent.ink/", "licence": "CC BY-NC 4.0", "licence_url": "https://creativecommons.org/licenses/by-nc/4.0/"},
+  "themes": [
+    {"id": "snow", "name": "snow and ice", "inks": ["#2B59C3", "#5E9BFF", "#1B2F8F"],
+     "topics": [{"id": "snow", "name": "snow"}, {"id": "avalanches", "name": "avalanches"}, {"id": "glaciers", "name": "glaciers"}]},
+    {"id": "water", "name": "water", "inks": ["#00A6A6", "#38D6C4", "#0B7A75"],
+     "topics": [{"id": "salmon", "name": "salmon"}, {"id": "coast", "name": "the coast"}]},
+    {"id": "wildlife", "name": "wildlife", "inks": ["#F4A300", "#FFC93C", "#E76F00"],
+     "topics": [{"id": "birds", "name": "birds"}, {"id": "hearts", "name": "hearts"}]},
+    {"id": "health", "name": "health", "inks": ["#E5205E", "#FF6F91", "#C2185B"],
+     "topics": [{"id": "outbreaks", "name": "outbreaks"}, {"id": "ticks", "name": "ticks"}]},
+    {"id": "land", "name": "land", "inks": ["#2E9E44", "#7CC242", "#1B6B37"],
+     "topics": [{"id": "roads", "name": "roads"}, {"id": "forests", "name": "forests"}]}
+  ],
+  "posters": [
+    {"slug": "salmon-tree", "number": 52, "number_note": "52 is the number of Conservation Units on the tree.", "status": "live", "theme": "water", "topic": "salmon", "title": "The salmon tree",
+     "keywords": ["salmon", "Fraser River", "spawners", "conservation units", "sockeye", "Chinook", "coho", "chum", "British Columbia"],
+     "subtitle": "Fraser River salmon Conservation Units, spawner counts 1995 to 2024",
+     "image": "posters/01-salmon-tree/out/01_salmon-tree_master.png", "date": "2026-12-14",
+     "page": {"bg": "#F3EEE3", "ink": "#111111", "accent": "#C1002D",
+              "fonts": "family=Cinzel:wght@700&family=Cormorant+Garamond:ital,wght@0,400;1,400", "display": "Cinzel", "body": "Cormorant Garamond"},
+     "how_to_read": [
+       "Each fish is one Conservation Unit (CU) of Fraser River salmon: a group of populations distinct enough that it would not recolonize naturally if lost.",
+       "Fish shape shows the species (sockeye, Chinook, coho, or chum). Fish length shows the median number of spawners counted each year from 1995 to 2024, on a log scale.",
+       "Fish colour shows the 1995 to 2024 trend: red for a statistically significant decline, grey for no clear trend, and blue for a statistically significant increase.",
+       "The roots show how many Fraser streams had a spawner estimate each year. Survey effort changes over time, so counts are not a full census.",
+       "Branches are schematic, not to scale."
+     ],
+     "credit": "Data: Pacific Salmon Foundation, cleaned spawner survey data v4 (Carturan and Peacock 2026), CC BY 4.0, derived from Fisheries and Oceans Canada NuSEDS. Trends: mixed-effects log-linear models by Conservation Unit.",
+     "data_as_of": "20 February 2026"},
+    {"slug": "snow-line", "number": 77, "number_note": "77 is the rise in the snow line, in metres, between 1955 to 1990 and 1991 to 2025.",
+     "status": "live", "theme": "snow", "topic": "snow", "title": "The snow line",
+     "keywords": ["snow", "white Christmas", "Christmas", "elevation", "British Columbia", "ECCC", "climate"],
+     "subtitle": "Share of Christmas mornings with snow on the ground in British Columbia, by elevation, 1955 to 2025",
+     "image": "posters/77-snow-line/out/77_snow-line_master.png", "date": "2026-12-15",
+     "page": {"bg": "#FFF2E5", "ink": "#2C2F6B", "accent": "#D7263D",
+              "fonts": "family=DynaPuff:wght@600&family=Nunito:ital,wght@0,400;0,700;1,400", "display": "DynaPuff", "body": "Nunito"},
+     "how_to_read": [
+       "Each dot is one of 22 BC towns and weather stations, placed on the mountain at its station's elevation. Read the height off the striped stake (one stripe per 100 m).",
+       "The number beside each name is the share of its recorded Christmases that were white: at least 2 cm of snow on the ground on the morning of 25 December. Years without a record are left out.",
+       "The bands on the mountain give the share of white Christmases at all 211 places with records: 14% below 100 m, 47% from 100 to 499 m, 88% from 500 to 999 m, and 97% at 1,000 m and above.",
+       "The arrows mark the snow line, the elevation with even odds of a white Christmas: about 200 m from 1955 to 1990 (blue) and about 280 m from 1991 to 2025 (gold), a rise of about 75 m (95% confidence interval 45 to 110). It comes from a logistic regression of white Christmas on the square root of elevation, using the 126 places with at least 10 recorded Christmases in each period, with a bootstrap that resamples whole places.",
+       "Elevation is not the only factor: latitude and distance from the coast matter too, and stations open, close, and move over time."
+     ],
+     "credit": "Data: Environment and Climate Change Canada daily climate observations (snow on the ground on 25 December), downloaded December 2026. Contains information licenced under the Data Server End-use Licence of Environment and Climate Change Canada.",
+     "data_as_of": "25 December 2025 observations"},
+    {"slug": "avalanche-quilt", "status": "soon", "theme": "snow", "topic": "avalanches", "title": "Avalanche quilt", "keywords": ["avalanche", "danger rating"]},
+    {"slug": "glaciers", "status": "soon", "theme": "snow", "topic": "glaciers", "title": "Glaciers", "keywords": ["glacier", "ice"]},
+    {"slug": "lighthouse-beams", "status": "soon", "theme": "water", "topic": "coast", "title": "Lighthouse beams", "keywords": ["lighthouse", "sea temperature", "coast"]},
+    {"slug": "fish-stock-wildflowers", "status": "soon", "theme": "water", "topic": "salmon", "title": "Fish stock wildflowers", "keywords": ["fish stocks", "fisheries"]},
+    {"slug": "arctic-tern", "status": "soon", "theme": "wildlife", "topic": "birds", "title": "Arctic tern", "keywords": ["bird", "migration"]},
+    {"slug": "heartbeats", "status": "soon", "theme": "wildlife", "topic": "hearts", "title": "Heartbeats", "keywords": ["heart rate", "lifespan", "animals"]},
+    {"slug": "measles-constellation", "status": "soon", "theme": "health", "topic": "outbreaks", "title": "Measles constellation", "keywords": ["measles", "outbreak", "Canada"]},
+    {"slug": "tick-season-clock", "status": "soon", "theme": "health", "topic": "ticks", "title": "Tick season clock", "keywords": ["ticks", "Lyme disease"]},
+    {"slug": "gravel-roads", "status": "soon", "theme": "land", "topic": "roads", "title": "Gravel roads", "keywords": ["forest service roads", "gravel"]},
+    {"slug": "giant-trees", "status": "soon", "theme": "land", "topic": "forests", "title": "Giant trees", "keywords": ["trees", "old growth"]}
+  ]
+}

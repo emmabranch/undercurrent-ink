@@ -1,0 +1,6 @@
+.DS_Store
+__pycache__/
+# large poster exports stay on this Mac (the site uses the copies build.py writes into docs/)
+posters/*/out/
+# social media posts are made here but not published with the site
+social/
