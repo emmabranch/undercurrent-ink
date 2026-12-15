@@ -20,36 +20,51 @@
   const smooth = (a, b, t) => { t = Math.min(Math.max((t - a) / (b - a), 0), 1); return t * t * (3 - 2 * t); };
   const centre = u => 470 + 70 * Math.sin(u / 260 + 0.6) + 30 * Math.sin(u / 97);
   const spread = u => { const s = u / U; return 1 - 0.9 * smooth(0.05, 0.6, s) + 1.15 * smooth(0.7, 1.02, s); };
-  const strandV = (v0, ph, amp, u) => {
+  // a strand's path across the river: its lane, a slow meander, and (for some strands) a long twist across its neighbours
+  const strandV = (v0, ph, amp, u, tw = 0, tl = 200, ph2 = 0) => {
     const s = spread(u);
-    return centre(u) + (v0 - centre(0)) * s + (Math.sin(u / 140 + ph) * 0.6 + Math.sin(u / 53 + ph * 2.3 + v0 / 70) * 0.4) * amp * (0.25 + s);
+    return centre(u) + (v0 - centre(0)) * s + (Math.sin(u / 140 + ph) * 0.6 + Math.sin(u / 53 + ph * 2.3 + v0 / 70) * 0.4) * amp * (0.25 + s)
+      + tw * Math.sin(u / tl + ph2) * (0.35 + s);
   };
+  const sv = (s, u) => strandV(s.v0, s.ph, s.amp, u, s.tw, s.tl, s.ph2);
   const toV0 = (u, v) => centre(0) + (v - centre(u)) / spread(u);     // which strand position a point sits on
   const themes = DATA.themes, nT = themes.length, bandH = (V1 - V0) / nT;
   const bandOf = v0 => Math.min(Math.max(Math.floor((v0 - V0) / bandH), 0), nT - 1);
   const topicOf = (t, v0) => { const n = themes[t].topics.length; return Math.min(Math.max(Math.floor(((v0 - V0) / bandH - t) * n), 0), n - 1); };
 
-  const WIDTHS = [0.5, 0.6, 0.8, 1.0, 1.4, 2.2], N = 1000, SEG = 60, strands = [];
-  for (let i = 0; i < N; i++) {
-    const v0 = V0 + (V1 - V0) * (i + rand()) / N, t = bandOf(v0);
-    const s = { v0, t, k: topicOf(t, v0), ink: themes[t].inks[i % 3], ph: rand() * 6.28, amp: 6 + rand() * 20,
-                w: WIDTHS[Math.floor(rand() * 6)], op: 0.35 + rand() * 0.5, path: new Path2D() };
-    let pu = -20, pv = strandV(v0, s.ph, s.amp, pu); s.path.moveTo(pu, pv);
-    // the whole strand (for the overview) and the same strand cut into short pieces with bounds,
-    // so that when zoomed in only the pieces on screen are drawn (keeps phones smooth)
-    s.segs = []; let seg = null;
+  // fewer, inkier strands (Em, 15 Dec 2026): each is drawn like a pen line, with a slight hand wobble and a second,
+  // thinner pass that drifts in and out of the first, so up close it looks sketched rather than ruled
+  const WIDTHS = [0.8, 1.0, 1.3, 1.7, 2.3], N = 210, SEG = 40, strands = [];
+  function inkPath(f) {                                          // f(u) -> v; returns the whole path and short culling pieces
+    const path = new Path2D(), segs = []; let pu = -20, pv = f(pu), seg = null; path.moveTo(pu, pv);
     for (let u = -16; u <= U + 30; u += 4) {
-      const v = strandV(v0, s.ph, s.amp, u), mx = (pu + u) / 2, my = (pv + v) / 2;
-      s.path.quadraticCurveTo(pu, pv, mx, my);
+      const v = f(u), mx = (pu + u) / 2, my = (pv + v) / 2;
+      path.quadraticCurveTo(pu, pv, mx, my);
       if (!seg || u - seg.u0 >= SEG) {
         if (seg) { seg.path.quadraticCurveTo(pu, pv, mx, my); seg.u1 = mx; seg.v0 = Math.min(seg.v0, pv, my); seg.v1 = Math.max(seg.v1, pv, my); }
-        seg = { path: new Path2D(), u0: seg ? seg.u1 : -20, u1: 0, v0: Math.min(pv, my), v1: Math.max(pv, my) };
-        seg.path.moveTo(mx, my); seg.u0 = mx; s.segs.push(seg);
+        seg = { path: new Path2D(), u0: mx, u1: mx, v0: Math.min(pv, my), v1: Math.max(pv, my) }; seg.path.moveTo(mx, my); segs.push(seg);
       } else { seg.path.quadraticCurveTo(pu, pv, mx, my); seg.v0 = Math.min(seg.v0, pv, my); seg.v1 = Math.max(seg.v1, pv, my); seg.u1 = mx; }
       pu = u; pv = v;
     }
+    return { path, segs };
+  }
+  for (let i = 0; i < N; i++) {
+    const v0 = V0 + (V1 - V0) * (i + rand()) / N, t = bandOf(v0), twisty = rand() < 0.3;
+    const s = { v0, t, k: topicOf(t, v0), ink: themes[t].inks[(r => r < 0.3 ? 1 : r < 0.8 ? 0 : 2)(rand())], ph: rand() * 6.28, amp: 6 + rand() * 20,
+                tw: twisty ? 18 + rand() * 40 : 2 + rand() * 6, tl: 110 + rand() * 200, ph2: rand() * 6.28,
+                w: WIDTHS[Math.floor(rand() * WIDTHS.length)], op: 0.45 + rand() * 0.45 };
+    const j1 = rand() * 6.28, j2 = rand() * 6.28, hand = u => 0.35 * Math.sin(u / 9 + j1) + 0.25 * Math.sin(u / 23 + j2);   // hand wobble
+    const drift = u => 0.7 * Math.sin(u / 41 + j2) + 0.4 * Math.sin(u / 17 + j1);                                          // second pass wanders
+    Object.assign(s, inkPath(u => sv(s, u) + hand(u)));
+    s.re = inkPath(u => sv(s, u) + hand(u) + drift(u));
+    const pp = rand() * 6.28, pf = 60 + rand() * 90;                        // pen pressure: swells and thins along the stroke
+    for (const P of [s, s.re]) P.segs.forEach(g => { const m = (g.u0 + g.u1) / 2; g.pw = 0.55 + 0.45 * (1 + Math.sin(m / pf + pp)) * 0.5 + 0.35 * Math.max(0, Math.sin(m / 23 + pp * 3)); });
     strands.push(s);
   }
+
+  // how far the strands actually reach at each point along the river (for keeping the title on bare paper)
+  const EXT = [];
+  for (let u = -20; u <= U + 30; u += 8) { let lo = Infinity, hi = -Infinity; for (const s of strands) { const v = sv(s, u); if (v < lo) lo = v; if (v > hi) hi = v; } EXT.push([lo, hi]); }
 
   // posters become knots: one strand in their topic stream, spaced along the upstream reach
   const posters = DATA.posters.map(p => ({ ...p, t: themes.findIndex(th => th.id === p.theme) }));
@@ -58,7 +73,7 @@
     const mates = posters.filter(q => q.theme === p.theme && q.topic === p.topic), i = mates.indexOf(p);
     const pool = strands.filter(s => s.t === p.t && s.k === p.k);
     const s = pool[Math.floor((i + 0.5) / (mates.length + 0.0) * pool.length * 0.8 + pool.length * 0.1)] || pool[0];
-    p.u = 150 + i * 120 + (p.t % 2) * 40; p.s = s; p.v = strandV(s.v0, s.ph, s.amp, p.u);
+    p.u = 150 + i * 120 + (p.t % 2) * 40; p.s = s; p.v = sv(s, p.u);
   });
 
   // ---------- Em's glyphs as canvas paths (potrace outlines: translate(0,H) scale(.1,-.1) inside a w x h box) ----------
@@ -80,7 +95,35 @@
     ax = portrait ? W / (V1 - V0) : W / U; ay = portrait ? H / U : H / V;
     dpr = Math.min(devicePixelRatio || 1, 2);
     canvas.width = W * dpr; canvas.height = H * dpr; canvas.style.width = W + 'px'; canvas.style.height = H + 'px';
-    clamp(); redraw();
+    clamp(); placeMasthead(); redraw();
+  }
+  // put the title in the widest stretch of bare paper beside the river (never on the strands)
+  const mast = document.querySelector('.masthead');
+  function placeMasthead() {
+    if (!mast) return;
+    const halfH = portrait ? 0.075 * H : 0.09 * H;                         // rough half-height the title needs
+    let best = null;
+    for (let u = 0.05 * U; u <= 0.92 * U; u += 8) {
+      const edge = (uu, side) => {                                          // outer edge of the real strands in screen px
+        const i = Math.min(Math.max(Math.round((uu + 20) / 8), 0), EXT.length - 1), v = (side < 0 ? EXT[i][0] - 16 : EXT[i][1] + 16);
+        return portrait ? (v - V0) * ax : v * ay;
+      };
+      // the gap must hold for the whole height of the title, so take the tightest edge across it
+      const span = portrait ? halfH / ay : (0.16 * W) / ax;
+      let lo = -Infinity, hi = Infinity;
+      for (let d = -span; d <= span; d += span / 4) { lo = Math.max(lo, edge(u + d, -1)); hi = Math.min(hi, edge(u + d, 1)); }
+      const room = portrait ? W : H;
+      for (const [g0, g1] of [[0, lo], [hi, room]]) {
+        const g = g1 - g0; if (!best || g > best.g) best = { g, mid: (g0 + g1) / 2, u };
+      }
+    }
+    if (portrait) {
+      const w = Math.min(best.g * 0.92, W * 0.7);
+      mast.style.cssText = `left:${best.mid}px;top:${best.u * ay}px;transform:translate(-50%,-50%);--mw:${w}px`;
+    } else {
+      mast.style.cssText = `left:${best.u * ax}px;top:${best.mid}px;transform:translate(-50%,-50%);--mw:${Math.min(W * 0.3, 420)}px`;
+    }
+    mast.classList.toggle('narrow', portrait);
   }
   function clamp() {
     z = Math.min(Math.max(z, 1), 16);
@@ -104,19 +147,23 @@
     const e = portrait ? tx - V0 * ax * z : tx, f = ty;
     ctx.setTransform(a * dpr, b * dpr, c * dpr, d * dpr, e * dpr, f * dpr);
     ctx.globalCompositeOperation = 'multiply'; ctx.lineCap = 'round';
-    const lw = 1 / (Math.min(ax, ay) * z) * Math.max(0.8, Math.min(1.6, Math.min(W, H) / 700)) * (1 + Math.log2(z) * 0.55);
-    const lt = hover.t ?? focus.t, lk = level() >= 1 ? (hover.k ?? focus.k) : null;
+    const lw = 1 / (Math.min(ax, ay) * z) * Math.max(0.8, Math.min(1.6, Math.min(W, H) / 700)) * (1 + Math.log2(z) * 0.28);
+    const lt = null, lk = null;                                            // no highlighting (Em: calmer without it)
     // visible window in world units (with a margin for line width), used to skip off-screen pieces
-    const cull = z > 1.4, [wa, wb] = toWorld(-20, -20), [wc, wd] = toWorld(W + 20, H + 20);
+    const cull = true, [wa, wb] = toWorld(-20, -20), [wc, wd] = toWorld(W + 20, H + 20);
     const cu0 = Math.min(wa, wc), cu1 = Math.max(wa, wc), cv0 = Math.min(wb, wd), cv1 = Math.max(wb, wd);
     if (cull) ctx.lineCap = 'butt';                                     // butt ends so pieces join without dark seams
     for (let i = 0; i < N; i++) {
-      const s = strands[i]; if (lite && i % 2) continue;
+      const s = strands[i];
       let m = 1;
       if (lt !== null) m = s.t === lt ? (lk !== null && s.t === lt && s.k !== lk ? 0.55 : 1.1) : 0.3;
-      ctx.globalAlpha = Math.min(s.op * m, 1); ctx.strokeStyle = s.ink; ctx.lineWidth = s.w * lw;
-      if (!cull) { ctx.stroke(s.path); continue; }
-      for (const g of s.segs) if (g.u1 >= cu0 && g.u0 <= cu1 && g.v1 >= cv0 && g.v0 <= cv1) ctx.stroke(g.path);
+      ctx.strokeStyle = s.ink;
+      for (const [P, a, wm] of [[s, 0.85, 1], [s.re, 0.6, 0.4]]) {           // the main pen line, then the lighter second pass
+        if (lite && P === s.re) continue;
+        ctx.globalAlpha = Math.min(s.op * m * a, 1); ctx.lineWidth = s.w * wm * lw;
+        if (!cull) { ctx.stroke(P.path); continue; }
+        for (const g of P.segs) if (g.u1 >= cu0 && g.u0 <= cu1 && g.v1 >= cv0 && g.v0 <= cv1) { ctx.lineWidth = s.w * wm * lw * g.pw; ctx.stroke(g.path); }
+      }
     }
     ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -215,7 +262,7 @@
     const pts = []; let len = 0, prev = null;
     const need = lab.chosen.reduce((a, g) => a + (g ? g.w * size : space), 0) + 20;
     for (let u = lab.u0; u < U + 200 && len < need; u += 1.5) {
-      const p = toScreen(u, strandV(s.v0, s.ph, s.amp, u));
+      const p = toScreen(u, sv(s, u));
       if (prev) len += Math.hypot(p[0] - prev[0], p[1] - prev[1]);
       pts.push([p[0], p[1], len]); prev = p;
     }
