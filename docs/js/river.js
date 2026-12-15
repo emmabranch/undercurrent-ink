@@ -105,7 +105,7 @@
     let best = null;
     for (let u = 0.05 * U; u <= 0.92 * U; u += 8) {
       const edge = (uu, side) => {                                          // outer edge of the real strands in screen px
-        const i = Math.min(Math.max(Math.round((uu + 20) / 8), 0), EXT.length - 1), v = (side < 0 ? EXT[i][0] - 16 : EXT[i][1] + 16);
+        const i = Math.min(Math.max(Math.round((uu + 20) / 8), 0), EXT.length - 1), v = (side < 0 ? EXT[i][0] - 24 : EXT[i][1] + 24);
         return portrait ? (v - V0) * ax : v * ay;
       };
       // the gap must hold for the whole height of the title, so take the tightest edge across it
@@ -118,7 +118,7 @@
       }
     }
     if (portrait) {
-      const w = Math.min(best.g * 0.92, W * 0.7);
+      const w = Math.min(best.g * 0.8, W * 0.66);
       mast.style.cssText = `left:${best.mid}px;top:${best.u * ay}px;transform:translate(-50%,-50%);--mw:${w}px`;
     } else {
       mast.style.cssText = `left:${best.u * ax}px;top:${best.mid}px;transform:translate(-50%,-50%);--mw:${Math.min(W * 0.3, 420)}px`;
@@ -138,7 +138,7 @@
   // (speed is judged from the gap between frames while moving, which includes the painting itself)
   let cost = 0, last = 0, slow = false, settle = 0, full = false;
   function draw() {
-    raf = 0; const t0 = performance.now(), lite = slow && !full;
+    raf = 0; const t0 = performance.now(), lite = false;   // the river always looks the same (Em: no changes while moving)
     if (!lite && last && t0 - last < 400) { cost = cost ? cost * 0.6 + (t0 - last) * 0.4 : t0 - last; if (cost > 45) slow = true; }
     last = t0;
     if (lite) { clearTimeout(settle); settle = setTimeout(() => { full = true; draw(); full = false; }, 180); }
