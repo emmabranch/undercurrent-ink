@@ -34,7 +34,7 @@
 
   // fewer, inkier strands (Em, 15 Dec 2026): each is drawn like a pen line, with a slight hand wobble and a second,
   // thinner pass that drifts in and out of the first, so up close it looks sketched rather than ruled
-  const WIDTHS = [0.8, 1.0, 1.3, 1.7, 2.3], N = 210, SEG = 40, strands = [];
+  const WIDTHS = [0.8, 1.0, 1.3, 1.7, 2.3], N = 210, SEG = 90, strands = [];
   function inkPath(f) {                                          // f(u) -> v; returns the whole path and short culling pieces
     const path = new Path2D(), segs = []; let pu = -20, pv = f(pu), seg = null; path.moveTo(pu, pv);
     for (let u = -16; u <= U + 30; u += 4) {
@@ -110,8 +110,8 @@
       };
       // the gap must hold for the whole height of the title, so take the tightest edge across it
       const span = portrait ? halfH / ay : (0.16 * W) / ax;
-      let lo = -Infinity, hi = Infinity;
-      for (let d = -span; d <= span; d += span / 4) { lo = Math.max(lo, edge(u + d, -1)); hi = Math.min(hi, edge(u + d, 1)); }
+      let lo = Infinity, hi = -Infinity;
+      for (let d = -span; d <= span; d += span / 4) { lo = Math.min(lo, edge(u + d, -1)); hi = Math.max(hi, edge(u + d, 1)); }   // tightest gap across the title
       const room = portrait ? W : H;
       for (const [g0, g1] of [[0, lo], [hi, room]]) {
         const g = g1 - g0; if (!best || g > best.g) best = { g, mid: (g0 + g1) / 2, u };
@@ -146,11 +146,11 @@
     const a = portrait ? 0 : ax * z, b = portrait ? ay * z : 0, c = portrait ? ax * z : 0, d = portrait ? 0 : ay * z;
     const e = portrait ? tx - V0 * ax * z : tx, f = ty;
     ctx.setTransform(a * dpr, b * dpr, c * dpr, d * dpr, e * dpr, f * dpr);
-    ctx.globalCompositeOperation = 'multiply'; ctx.lineCap = 'round';
+    ctx.globalCompositeOperation = 'source-over'; ctx.lineCap = 'round';   // plain blending: much lighter work for phones
     const lw = 1 / (Math.min(ax, ay) * z) * Math.max(0.8, Math.min(1.6, Math.min(W, H) / 700)) * (1 + Math.log2(z) * 0.28);
     const lt = null, lk = null;                                            // no highlighting (Em: calmer without it)
     // visible window in world units (with a margin for line width), used to skip off-screen pieces
-    const cull = true, [wa, wb] = toWorld(-20, -20), [wc, wd] = toWorld(W + 20, H + 20);
+    const cull = z > 3, [wa, wb] = toWorld(-20, -20), [wc, wd] = toWorld(W + 20, H + 20);
     const cu0 = Math.min(wa, wc), cu1 = Math.max(wa, wc), cv0 = Math.min(wb, wd), cv1 = Math.max(wb, wd);
     if (cull) ctx.lineCap = 'butt';                                     // butt ends so pieces join without dark seams
     for (let i = 0; i < N; i++) {
